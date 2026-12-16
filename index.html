@@ -2,153 +2,592 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>For Mariem 💖</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arora</title>
 <style>
-body {
-    margin: 0;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: radial-gradient(circle at top, #ffe6f0, #ffb6d9);
-    font-family: 'Comic Sans MS', cursive;
-    overflow: hidden;
-}
-
-/* CENTER BOX */
-.container {
-    text-align: center;
-    z-index: 2;
-    animation: fadeIn 2s ease;
-}
-
-/* HEART */
-.heart {
-    width: 120px;
-    height: 120px;
-    background: #ff66a3;
-    position: relative;
-    transform: rotate(-45deg);
-    margin: 0 auto;
-    animation: beat 1s infinite;
-    box-shadow: 0 0 30px #ff99cc;
-}
-
-.heart::before,
-.heart::after {
-    content: "";
-    width: 120px;
-    height: 120px;
-    background: #ff66a3;
-    border-radius: 50%;
-    position: absolute;
-}
-
-.heart::before {
-    top: -60px;
-    left: 0;
-}
-
-.heart::after {
-    left: 60px;
-    top: 0;
-}
-
-/* TEXT */
-h1 {
-    margin-top: 30px;
-    color: #ff3385;
-    font-size: 2.3em;
-    text-shadow: 0 0 10px white, 0 0 20px #ff99cc;
-}
-
-p {
-    color: #fff;
-    font-size: 1.2em;
-    opacity: 0.9;
-}
-
-/* FLOATING HEARTS */
-.floating-heart {
-    position: absolute;
-    color: #ff80bf;
-    font-size: 20px;
-    animation: floatUp 6s linear infinite;
-    opacity: 0.7;
-}
-
-/* SPARKLES */
-.sparkle {
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    background: white;
-    border-radius: 50%;
-    animation: sparkle 2s infinite ease-in-out;
-}
-
-/* ANIMATIONS */
-@keyframes beat {
-    0%,100% { transform: rotate(-45deg) scale(1); }
-    50% { transform: rotate(-45deg) scale(1.2); }
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes floatUp {
-    0% {
-        transform: translateY(100vh);
-        opacity: 0;
-    }
-    50% {
-        opacity: 1;
-    }
-    100% {
-        transform: translateY(-10vh);
-        opacity: 0;
-    }
-}
-
-@keyframes sparkle {
-    0%,100% { opacity: 0; transform: scale(1); }
-    50% { opacity: 1; transform: scale(2); }
-}
+  :root { --bg:#1a0a14; --panel:#2a1222; --accent:#ff6fa8; --accent2:#d94fd0; --text:#fff0f6; --muted:#c79ab0; --user:#5a2244; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--panel); border-bottom:1px solid #3d1a30; }
+  .orb { width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 30% 30%, #fff, var(--accent) 40%, var(--accent2)); box-shadow:0 0 14px var(--accent); }
+  .orb.speaking { animation:pulse 0.9s infinite ease-in-out; }
+  .orb.listening { background:radial-gradient(circle at 30% 30%, #fff, #ffd28a 40%, #ffa833); box-shadow:0 0 18px #ffa833; animation:pulse 1.2s infinite ease-in-out; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
+  h1 { font-size:20px; margin:0; flex:1; }
+  h1 small { font-weight:400; color:var(--muted); font-size:12px; margin-left:8px; }
+  button { cursor:pointer; border:none; border-radius:10px; padding:9px 14px; background:var(--accent); color:#fff; font-size:14px; }
+  button.ghost { background:#3d1a30; }
+  button:disabled { opacity:.5; cursor:default; }
+  #chat { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:80%; padding:10px 14px; border-radius:14px; line-height:1.5; white-space:pre-wrap; word-wrap:break-word; }
+  .msg.user { align-self:flex-end; background:var(--user); border-bottom-right-radius:4px; }
+  .msg.nova { align-self:flex-start; background:var(--panel); border-bottom-left-radius:4px; }
+  .msg.sys { align-self:center; color:var(--muted); font-size:13px; background:none; }
+  [dir=rtl] { text-align:right; }
+  #bar { display:flex; gap:8px; padding:12px; background:var(--panel); border-top:1px solid #3d1a30; }
+  #input { flex:1; padding:11px 14px; border-radius:10px; border:1px solid #5a2a47; background:var(--bg); color:var(--text); font-size:15px; }
+  #mic.on { background:#ffa833; }
+  #chips { display:none; flex-wrap:wrap; gap:6px; padding:8px 12px 0; background:var(--panel); border-top:1px solid #3d1a30; }
+  #chips.has { display:flex; }
+  .chip { background:#3d1a30; border-radius:20px; padding:4px 6px 4px 12px; font-size:12px; display:flex; gap:8px; align-items:center; max-width:100%; }
+  .chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px; }
+  .chip b { cursor:pointer; color:#ff8da1; padding:0 4px; }
+  body.drag #chat { outline:2px dashed var(--accent); outline-offset:-8px; }
+  #settings { display:none; position:fixed; inset:0; background:#000a; align-items:center; justify-content:center; z-index:5; }
+  #settings.open { display:flex; }
+  .card { background:var(--panel); padding:20px; border-radius:14px; width:min(440px,92vw); display:flex; flex-direction:column; gap:10px; max-height:90vh; overflow:auto; }
+  .card label { font-size:13px; color:var(--muted); }
+  .card input, .card select { padding:9px; border-radius:8px; border:1px solid #5a2a47; background:var(--bg); color:var(--text); font-size:14px; width:100%; }
+  .row { display:flex; align-items:center; gap:8px; }
+  .row input[type=checkbox] { width:auto; }
+  .hint { font-size:12px; color:var(--muted); }
+  .stage { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 0 8px; background:linear-gradient(#2a0f22, var(--bg)); border-bottom:1px solid #3a1530; }
+  .avatar { width:min(190px,36vw); aspect-ratio:1; border-radius:50%; overflow:hidden; background:#2a1222; box-shadow:0 0 0 3px #5a2a47, 0 0 22px #ff6fa844; transition:box-shadow .3s; }
+  .avatar svg, .avatar img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .08s; }
+  .stage[data-state="speaking"] .avatar { box-shadow:0 0 0 3px var(--accent), 0 0 38px var(--accent); }
+  .stage[data-state="listening"] .avatar { box-shadow:0 0 0 3px #ffa833, 0 0 38px #ffa833; animation:pulse 1.2s infinite ease-in-out; }
+  .stage[data-state="thinking"] .avatar { box-shadow:0 0 0 3px var(--accent2), 0 0 30px var(--accent2); animation:pulse 1.6s infinite ease-in-out; }
+  .stage[data-state="speaking"] #face { animation:bob .5s infinite alternate ease-in-out; }
+  @keyframes bob { to { transform:translateY(2px) rotate(.8deg); } }
+  .eye { transform-box:fill-box; transform-origin:center; animation:blink 4.5s infinite; }
+  @keyframes blink { 0%,92%,100% { transform:scaleY(1); } 95% { transform:scaleY(.08); } }
+  .stage .name { font-size:13px; color:var(--muted); letter-spacing:.15em; text-transform:uppercase; }
+  .spin { transform-box:fill-box; transform-origin:center; animation:spin 14s linear infinite; }
+  .spin.rev { animation-direction:reverse; animation-duration:9s; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .glow { transform-box:fill-box; transform-origin:center; animation:glowp 2.2s infinite alternate ease-in-out; }
+  @keyframes glowp { from { opacity:.55; transform:scale(.85); } to { opacity:1; transform:scale(1.15); } }
+  .twinkle circle { animation:tw 3s infinite alternate; }
+  .twinkle circle:nth-child(odd) { animation-delay:1.2s; }
+  .code { animation:tw 4s infinite alternate; }
+  @keyframes tw { from { opacity:.25; } to { opacity:.95; } }
+  .stage[data-state="speaking"] .spin { animation-duration:4s; }
+  .stage[data-state="speaking"] .spin.rev { animation-duration:3s; }
 </style>
 </head>
-
 <body>
+<header>
+  <div class="orb" id="orb"></div>
+  <h1>Arora <small id="status">ready</small></h1>
+  <button class="ghost" id="stopBtn" title="Stop talking">⏹</button>
+  <button class="ghost" id="settingsBtn">⚙ Settings</button>
+</header>
 
-<div class="container">
-    <div class="heart"></div>
-    <h1>I love u bestie Mariem 💖</h1>
-    <p>You make everything brighter ✨</p>
+<div class="stage" id="stage" data-state="ready">
+  <div class="avatar">
+    <svg id="face" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#031526"/><stop offset="1" stop-color="#0b3b5e"/></linearGradient>
+        <linearGradient id="skinG" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#c4f2ff"/><stop offset=".45" stop-color="#4db8f0"/><stop offset="1" stop-color="#1569b8"/></linearGradient>
+        <linearGradient id="metalG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4aa6ee"/><stop offset=".5" stop-color="#0f4f9a"/><stop offset="1" stop-color="#06204a"/></linearGradient>
+        <radialGradient id="irisG"><stop offset="0" stop-color="#e8fbff"/><stop offset=".45" stop-color="#31c3ff"/><stop offset="1" stop-color="#0a3f8c"/></radialGradient>
+        <radialGradient id="coreG"><stop offset="0" stop-color="#fff3cf"/><stop offset=".4" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>
+        <filter id="glowF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="200" height="200" fill="url(#bgG)"/>
+
+      <g class="code" fill="#38d2ff" opacity=".5">
+        <rect x="6" y="14" width="34" height="2.4" rx="1.2"/>
+        <rect x="6" y="24" width="22" height="2.4" rx="1.2" fill="#ff9a3c"/>
+        <rect x="10" y="34" width="40" height="2.4" rx="1.2"/>
+        <rect x="6" y="44" width="28" height="2.4" rx="1.2"/>
+        <rect x="14" y="54" width="18" height="2.4" rx="1.2" fill="#ff9a3c"/>
+        <rect x="6" y="64" width="36" height="2.4" rx="1.2"/>
+        <rect x="6" y="74" width="24" height="2.4" rx="1.2"/>
+        <rect x="10" y="84" width="30" height="2.4" rx="1.2" fill="#ff9a3c"/>
+        <rect x="6" y="94" width="38" height="2.4" rx="1.2"/>
+        <rect x="6" y="104" width="20" height="2.4" rx="1.2"/>
+        <rect x="160" y="20" width="30" height="2.4" rx="1.2"/>
+        <rect x="166" y="30" width="24" height="2.4" rx="1.2" fill="#ff9a3c"/>
+        <rect x="156" y="40" width="34" height="2.4" rx="1.2"/>
+        <rect x="170" y="50" width="20" height="2.4" rx="1.2"/>
+      </g>
+
+      <path d="M10 200 Q18 158 80 152 L120 152 Q182 158 190 200Z" fill="url(#metalG)"/>
+      <path d="M38 178 Q70 160 100 165 Q130 160 162 178" stroke="#bfeaff" stroke-opacity=".35" fill="none" stroke-width="1.5"/>
+      <g fill="#ffa733" filter="url(#glowF)">
+        <circle cx="44" cy="186" r="2"/><circle cx="58" cy="194" r="1.6"/>
+        <circle cx="156" cy="186" r="2"/><circle cx="142" cy="194" r="1.6"/>
+        <circle cx="100" cy="184" r="3"/>
+      </g>
+      <circle cx="100" cy="184" r="10" fill="none" stroke="#ffa733" stroke-opacity=".8" stroke-width="1.5" filter="url(#glowF)"/>
+
+      <path d="M86 136 L84 158 Q100 165 116 158 L114 136Z" fill="#071a33"/>
+      <g stroke="#02060d" stroke-width="2.4" fill="none" stroke-linecap="round">
+        <path d="M88 138 Q84 150 90 161"/><path d="M94 140 Q92 152 96 163"/><path d="M100 140 L100 164"/>
+        <path d="M106 140 Q108 152 104 163"/><path d="M112 138 Q116 150 110 161"/>
+      </g>
+
+      <rect x="43" y="88" width="9" height="22" rx="4.5" fill="#0a2f5e"/><circle cx="47.5" cy="99" r="1.8" fill="#ffa733" filter="url(#glowF)"/>
+      <rect x="148" y="88" width="9" height="22" rx="4.5" fill="#0a2f5e"/><circle cx="152.5" cy="99" r="1.8" fill="#ffa733" filter="url(#glowF)"/>
+
+      <ellipse cx="100" cy="95" rx="44" ry="54" fill="url(#skinG)"/>
+      <path d="M70 70 Q62 100 76 128" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M58 84 Q56 108 66 126" stroke="#0b4a86" stroke-opacity=".35" fill="none"/>
+      <path d="M142 84 Q144 108 134 126" stroke="#0b4a86" stroke-opacity=".35" fill="none"/>
+      <g class="twinkle" fill="#ffd9a0">
+        <circle cx="70" cy="62" r="1.1"/><circle cx="84" cy="70" r="0.9"/><circle cx="118" cy="68" r="1.2"/>
+        <circle cx="132" cy="76" r="0.9"/><circle cx="64" cy="96" r="1"/><circle cx="138" cy="100" r="1.1"/>
+        <circle cx="72" cy="120" r="0.9"/><circle cx="128" cy="122" r="1"/><circle cx="92" cy="108" r="0.8"/>
+        <circle cx="110" cy="112" r="0.8"/><circle cx="100" cy="74" r="1"/><circle cx="78" cy="132" r="0.8"/>
+        <circle cx="122" cy="134" r="0.9"/><circle cx="56" cy="110" r="0.8"/>
+      </g>
+      <ellipse cx="70" cy="114" rx="9" ry="5" fill="#ff7fb0" opacity=".2"/>
+      <ellipse cx="130" cy="114" rx="9" ry="5" fill="#ff7fb0" opacity=".2"/>
+
+      <ellipse cx="100" cy="48" rx="46" ry="36" fill="#9fe3ff" fill-opacity=".22" stroke="#d9f6ff" stroke-opacity=".6" stroke-width="1.5"/>
+      <g class="spin"><circle cx="100" cy="46" r="24" fill="none" stroke="#ffb454" stroke-width="1.3" stroke-dasharray="3 4" opacity=".9"/></g>
+      <g class="spin rev"><circle cx="100" cy="46" r="16" fill="none" stroke="#7fdcff" stroke-width="1.3" stroke-dasharray="2 3"/></g>
+      <g class="spin"><circle cx="100" cy="46" r="9" fill="none" stroke="#ffb454" stroke-width="1.5" stroke-dasharray="4 3"/></g>
+      <circle class="glow" cx="100" cy="46" r="6" fill="url(#coreG)"/>
+      <path d="M64 30 Q80 14 108 16" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+      <path d="M70 82 Q82 76 94 80" stroke="#0a3b6b" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M106 80 Q118 76 130 82" stroke="#0a3b6b" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+      <g class="eye"><ellipse cx="82" cy="94" rx="9" ry="6.5" fill="#eafcff"/><circle cx="82" cy="94" r="4.6" fill="url(#irisG)"/><circle cx="82" cy="94" r="1.8" fill="#021426"/><circle cx="84" cy="92" r="1.2" fill="#fff"/><path d="M72 92 Q82 83 92 92" stroke="#021426" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+      <g class="eye"><ellipse cx="118" cy="94" rx="9" ry="6.5" fill="#eafcff"/><circle cx="118" cy="94" r="4.6" fill="url(#irisG)"/><circle cx="118" cy="94" r="1.8" fill="#021426"/><circle cx="120" cy="92" r="1.2" fill="#fff"/><path d="M108 92 Q118 83 128 92" stroke="#021426" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+      <path d="M100 98 Q96 114 100 117 Q104 116 103 113" stroke="#0b5aa0" stroke-opacity=".55" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <path id="smile" d="M88 126 Q100 135 112 126" stroke="#ff8fbf" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <ellipse id="mouth" cx="100" cy="127" rx="13" ry="1.5" fill="#3b0f2b" style="opacity:0"/>
+    </svg>
+    <img id="photo" alt="Arora" hidden>
+  </div>
+  <div class="name">Arora</div>
 </div>
 
-<!-- Floating hearts -->
+<div id="chat"></div>
+
+<div id="chips"></div>
+<input type="file" id="fileIn" multiple hidden>
+<div id="bar">
+  <button id="attach" class="ghost" title="Attach files (images, PDF, text)">📎</button>
+  <button id="mic" class="ghost" title="Speak">🎤</button>
+  <input id="input" placeholder="Talk to Arora in any language…" autocomplete="off">
+  <button id="send">Send</button>
+</div>
+
+<div id="settings">
+  <div class="card">
+    <h3 style="margin:0">Settings</h3>
+
+    <label>Google Gemini API key (free, stored only in this browser)</label>
+    <input id="apiKey" type="password" placeholder="AIza...">
+    <div class="hint">Get a free key at aistudio.google.com/apikey (no credit card needed). The key is sent only to Google.</div>
+
+    <label>Model</label>
+    <input id="model" value="gemini-3.5-flash-lite">
+    <div class="hint">Flash-Lite models answer fastest. If one is busy, Arora switches to another free model by itself.</div>
+
+    <label>Microphone language (what you speak)</label>
+    <select id="sttLang"></select>
+    <div class="hint">Arora understands any language in text. The browser's speech recognition needs you to pick the language you'll speak.</div>
+
+    <label>Arora's voice</label>
+    <select id="voiceSel"></select>
+    <div class="hint">"Auto female" picks a female voice matching the language Arora replies in.</div>
+
+    <label>Arora's picture</label>
+    <div class="row">
+      <button class="ghost" id="photoBtn" type="button">Upload picture</button>
+      <button class="ghost" id="photoReset" type="button">Default face</button>
+      <input type="file" id="photoFile" accept="image/*" hidden>
+    </div>
+    <div class="hint">The built-in face blinks and moves its mouth when Arora talks. An uploaded picture pulses and glows instead.</div>
+
+    <div class="row"><input type="checkbox" id="autoSpeak" checked><label for="autoSpeak" style="color:var(--text)">Arora replies with voice</label></div>
+    <div class="row"><input type="checkbox" id="handsfree"><label for="handsfree" style="color:var(--text)">Hands-free (listen again after Arora speaks)</label></div>
+
+    <div class="row" style="justify-content:flex-end">
+      <button class="ghost" id="clearBtn">Clear chat</button>
+      <button id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
 <script>
-for (let i = 0; i < 20; i++) {
-    let heart = document.createElement("div");
-    heart.className = "floating-heart";
-    heart.innerHTML = "💗";
-    heart.style.left = Math.random() * 100 + "vw";
-    heart.style.animationDuration = (4 + Math.random() * 3) + "s";
-    document.body.appendChild(heart);
+const $ = id => document.getElementById(id);
+const chat = $('chat'), input = $('input'), orb = $('orb'), statusEl = $('status'), stage = $('stage');
+
+const SYSTEM = `You are Arora, a friendly, smart, warm female AI assistant (she/her; use feminine forms about yourself in languages that have grammatical gender). You understand and speak every language.
+Rules:
+1. Always reply in the same language the user wrote in (match their dialect/script where possible).
+2. Your reply MUST begin with a language tag in double angle brackets giving the BCP-47 code of your reply language, e.g. <<en-US>>, <<fr-FR>>, <<ar-SA>>, <<es-ES>>, <<ja-JP>>. Nothing before it.
+3. Your replies are spoken aloud, so keep them natural and conversational, usually 1-4 sentences. No markdown, no bullet points, no emojis, no code blocks unless the user explicitly asks for code.
+4. If the user's message is unclear, ask a short clarifying question.
+5. The user can attach images, PDFs and text files. Read them carefully and answer about their content. Since your reply is spoken, summarize briefly instead of reading a whole file aloud.`;
+
+const LANGS = [
+  ['en-US','English (US)'],['en-GB','English (UK)'],['ar-TN','العربية (تونس)'],['ar-SA','العربية (Saudi)'],['ar-EG','العربية (مصر)'],
+  ['fr-FR','Français'],['es-ES','Español'],['de-DE','Deutsch'],['it-IT','Italiano'],['pt-BR','Português (Brasil)'],
+  ['ru-RU','Русский'],['tr-TR','Türkçe'],['hi-IN','हिन्दी'],['zh-CN','中文'],['ja-JP','日本語'],['ko-KR','한국어'],
+  ['nl-NL','Nederlands'],['pl-PL','Polski'],['sv-SE','Svenska'],['uk-UA','Українська'],['fa-IR','فارسی'],['he-IL','עברית'],
+  ['id-ID','Bahasa Indonesia'],['vi-VN','Tiếng Việt'],['th-TH','ไทย'],['el-GR','Ελληνικά']
+];
+
+// ---------- state ----------
+let history = [];
+let voices = [];
+let lastLang = 'en-US';
+let listening = false, recog = null, busy = false, cancelListen = false;
+const cfg = Object.assign({ apiKey:'', model:'gemini-3.5-flash-lite', sttLang:'en-US', voice:'auto', autoSpeak:true, handsfree:false },
+  safeParse(localStorage.getItem('arora_gemini_cfg')));
+
+if (cfg.model === 'gemini-3.8-flash' && !cfg.fastV3) cfg.model = 'gemini-3.5-flash-lite'; // move old setting to the faster model
+cfg.fastV3 = true;
+function safeParse(s){ try { return JSON.parse(s) || {}; } catch { return {}; } }
+function saveCfg(){ try { localStorage.setItem('arora_gemini_cfg', JSON.stringify(cfg)); } catch {} }
+
+// ---------- UI helpers ----------
+function addMsg(text, who, lang){
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = text;
+  if (/[\u0590-\u08FF]/.test(text)) d.dir = 'rtl';
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+function setStatus(t){
+  statusEl.textContent = t;
+  stage.dataset.state = t.replace('…','').trim();
 }
 
-/* Sparkles */
-for (let i = 0; i < 30; i++) {
-    let s = document.createElement("div");
-    s.className = "sparkle";
-    s.style.top = Math.random() * 100 + "vh";
-    s.style.left = Math.random() * 100 + "vw";
-    s.style.animationDelay = Math.random() * 2 + "s";
-    document.body.appendChild(s);
+// ---------- avatar ----------
+let mouthTimer = null;
+function setMouth(o){
+  const mouth = $('mouth'), smile = $('smile'), photo = $('photo');
+  mouth.setAttribute('ry', (1.5 + o * 11).toFixed(1));
+  mouth.setAttribute('cy', (127 + o * 3).toFixed(1));
+  mouth.setAttribute('rx', (13 + (1 - o) * 2).toFixed(1));
+  mouth.style.opacity = o < 0.08 ? 0 : 1;
+  smile.style.opacity = o < 0.08 ? 1 : 0;
+  if (!photo.hidden) photo.style.transform = 'scale(' + (1 + o * 0.06).toFixed(3) + ')';
 }
+function startTalking(){
+  stopTalking();
+  let level = 0.3;
+  mouthTimer = setInterval(() => {
+    level = Math.max(0.05, Math.min(1, level + (Math.random() - 0.5) * 1.1));
+    setMouth(level);
+  }, 95);
+}
+function stopTalking(){
+  if (mouthTimer) clearInterval(mouthTimer);
+  mouthTimer = null;
+  setMouth(0);
+}
+function applyPhoto(){
+  const photo = $('photo'), face = $('face');
+  if (cfg.photo){ photo.src = cfg.photo; photo.hidden = false; face.style.display = 'none'; }
+  else { photo.hidden = true; photo.style.transform = ''; face.style.display = ''; }
+}
+
+// ---------- voices ----------
+const MALE_HINTS = /male|david|daniel|alex|thomas|mark|guy|george|james|paul|fred|jorge|diego|pablo|reed|rishi|ravi|hemant|maged|hamed|tarik|shakir|bassel|stefan|conrad|killian|henri|luca|cosimo|yuri|pavel|maxim|ichiro|otoya|kangkang|yunyang|injoon|filipe|antonio|cem|ahmet|tolga|jan|frank|markus|stefanos|nikos|asaf/i;
+const FEMALE_HINTS = /female|zira|samantha|susan|hazel|karen|moira|tessa|victoria|fiona|amelie|marie|julie|hortense|paulina|monica|helena|laura|elsa|alice|anna|ioana|yelda|kyoko|haruka|huihui|yaoyao|heami|sara|zariyah|salma|hoda/i;
+
+function loadVoices(){
+  voices = speechSynthesis.getVoices();
+  const sel = $('voiceSel');
+  sel.innerHTML = '<option value="auto">Auto female (recommended)</option>' +
+    voices.map((v,i)=>`<option value="${i}">${v.name} (${v.lang})</option>`).join('');
+  sel.value = cfg.voice;
+  if (sel.value !== String(cfg.voice)) sel.value = 'auto';
+}
+if ('speechSynthesis' in window){ speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
+
+function pickFemaleVoice(lang){
+  const base = lang.split('-')[0].toLowerCase();
+  const same = voices.filter(v => v.lang.toLowerCase().startsWith(base));
+  const exact = same.filter(v => v.lang.toLowerCase() === lang.toLowerCase());
+  const pool = exact.length ? exact : same;
+  let v = pool.find(v => FEMALE_HINTS.test(v.name));
+  if (v) return { voice:v, knownFemale:true };
+  v = pool.find(v => !(MALE_HINTS.test(v.name) && !FEMALE_HINTS.test(v.name)));
+  if (v) return { voice:v, knownFemale:false };
+  return { voice: pool[0] || null, knownFemale:false };
+}
+
+let speechGen = 0, speechCount = 0, streamDone = true;
+function makeUtter(text, lang){
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  let higher = false;
+  if (cfg.voice !== 'auto' && voices[cfg.voice]) {
+    u.voice = voices[cfg.voice];
+    u.lang = voices[cfg.voice].lang;
+  } else {
+    const { voice, knownFemale } = pickFemaleVoice(lang);
+    if (voice) u.voice = voice;
+    higher = !knownFemale; // no clearly-female voice found: raise the pitch to sound female
+  }
+  u.pitch = higher ? 1.35 : 1.05;
+  u.rate = 1.05;
+  return u;
+}
+function speechReset(){
+  speechGen++; speechCount = 0;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+// queue one piece (a sentence) so Arora can start talking before the full reply arrives
+function speakPart(text, lang){
+  if (!('speechSynthesis' in window) || !cfg.autoSpeak || !text.trim()) return;
+  const gen = speechGen, u = makeUtter(text.trim(), lang);
+  speechCount++;
+  u.onstart = () => { if (gen !== speechGen) return; orb.className = 'orb speaking'; setStatus('speaking…'); if (!mouthTimer) startTalking(); };
+  u.onend = u.onerror = () => {
+    if (gen !== speechGen) return;
+    speechCount = Math.max(0, speechCount - 1);
+    if (speechCount === 0 && streamDone) finishSpeech();
+  };
+  speechSynthesis.speak(u);
+}
+function finishSpeech(){ orb.className = 'orb'; setStatus('ready'); stopTalking(); afterSpeak(); }
+function speak(text, lang){ speechReset(); streamDone = true; speakPart(text, lang); if (speechCount === 0) finishSpeech(); }
+function afterSpeak(){ if (cfg.handsfree && !listening && !busy) startListening(); }
+
+// ---------- speech recognition ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function startListening(){
+  if (!SR) { addMsg('Voice input is not supported in this browser. Use Chrome or Edge.', 'sys'); return; }
+  speechReset();
+  cancelListen = false;
+  recog = new SR();
+  recog.lang = cfg.sttLang;
+  recog.interimResults = true;
+  recog.continuous = false;
+  let finalText = '';
+  recog.onstart = () => { listening = true; $('mic').classList.add('on'); orb.className = 'orb listening'; setStatus('listening…'); };
+  recog.onresult = e => {
+    let t = '';
+    for (const r of e.results){ t += r[0].transcript; if (r.isFinal) finalText = t; }
+    input.value = t;
+  };
+  recog.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') addMsg('Mic error: ' + e.error, 'sys'); };
+  recog.onend = () => {
+    listening = false; $('mic').classList.remove('on'); orb.className = 'orb'; setStatus('ready');
+    const t = (finalText || input.value).trim();
+    if (t && !cancelListen) send(t);
+    cancelListen = false;
+  };
+  recog.start();
+}
+function stopListening(){ if (recog) recog.stop(); }
+
+// ---------- Gemini ----------
+const FALLBACK_MODELS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.6-flash','gemini-3.8-flash'];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const SENTENCE_END = /[.!?…؟\n]+["'”’»)\]]*\s+|[。！？]+["'”’」』)]*/g;
+async function send(textArg){
+  const text = (textArg ?? input.value).trim();
+  if ((!text && !pending.length) || busy) return;
+  if (!cfg.apiKey){ $('settings').classList.add('open'); addMsg('Add your free Gemini API key in Settings first.', 'sys'); return; }
+  input.value = '';
+  const content = pending.map(p => p.block);
+  const names = pending.map(p => p.name);
+  content.push({ text: text || 'Please look at the attached file(s) and tell me what is in them.' });
+  addMsg((names.length ? '📎 ' + names.join(', ') + (text ? '\n' : '') : '') + text, 'user');
+  history.push({ role:'user', parts: content });
+  pending = []; renderChips();
+  busy = true; $('send').disabled = true; setStatus('thinking…');
+  speechReset(); streamDone = false;
+  const bubble = addMsg('…', 'nova');
+  try {
+    // last ~30 messages, starting on a user message; old attachments are not re-sent (keeps requests small and fast)
+    let recent = history.slice(-30);
+    while (recent.length && recent[0].role !== 'user') recent.shift();
+    recent = recent.map((m, idx) => idx === recent.length - 1 ? m :
+      { role: m.role, parts: m.parts.map(p => p.inline_data ? { text:'[a file was shared earlier]' } : p) });
+
+    let useThinkingCfg = true;
+    const makeBody = () => JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: recent,
+      generationConfig: Object.assign({ maxOutputTokens: 2048 },
+        useThinkingCfg ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {})
+    });
+
+    // find a model that answers: try each free model once without waiting, then one more round after a short pause
+    const models = [cfg.model, ...FALLBACK_MODELS.filter(m => m !== cfg.model)];
+    let res = null, lastErr = '';
+    rounds: for (let round = 0; round < 2; round++) {
+      for (let k = 0; k < models.length; k++) {
+        const model = models[k];
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':streamGenerateContent?alt=sse';
+        let r;
+        try { r = await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json', 'x-goog-api-key': cfg.apiKey }, body: makeBody() }); }
+        catch (e) { lastErr = e.message; continue; }
+        if (r.ok) { res = r; break rounds; }
+        let d = {}; try { d = await r.json(); } catch {}
+        lastErr = d?.error?.message || r.statusText;
+        if (r.status === 400 && useThinkingCfg && /think/i.test(lastErr)) { useThinkingCfg = false; k--; continue; } // model doesn't take that setting
+        if (r.status === 404) continue;                                       // model not available: next one
+        const isBusy = [429, 500, 503].includes(r.status) || /high demand|overloaded|unavailable|quota|exhausted/i.test(lastErr);
+        if (!isBusy) throw new Error(lastErr);                                // real error (bad key, etc.)
+        bubble.textContent = 'Busy, trying another free model…';
+      }
+      if (round === 0) { bubble.textContent = 'All models busy, retrying in 2 seconds…'; await sleep(2000); }
+    }
+    if (!res) throw new Error('All free models are busy right now. Wait a minute and try again. (' + lastErr + ')');
+
+    // read the reply as it streams in
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = '', raw = '', reply = '', lang = lastLang, tagDone = false, spokenUpTo = 0;
+    const update = (final) => {
+      if (!tagDone) {
+        const m = raw.match(/^\s*<<\s*([A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*)\s*>>\s*/);
+        if (m) { lang = m[1]; tagDone = true; raw = raw.slice(m[0].length); }
+        else if (final || !/^\s*<{0,2}[^>]{0,16}>?$/.test(raw)) tagDone = true;  // no tag coming
+        else return;
+      }
+      reply = raw;
+      bubble.textContent = reply || '…';
+      if (/[֐-ࣿ]/.test(reply)) bubble.dir = 'rtl';
+      chat.scrollTop = chat.scrollHeight;
+      // speak every finished sentence right away
+      const rest = reply.slice(spokenUpTo);
+      let end = 0, m; SENTENCE_END.lastIndex = 0;
+      while ((m = SENTENCE_END.exec(rest))) end = m.index + m[0].length;
+      if (final) end = rest.length;
+      if (end > 0) { speakPart(rest.slice(0, end), lang); spokenUpTo += end; }
+    };
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream:true });
+      let nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+        if (!line.startsWith('data:')) continue;
+        let d; try { d = JSON.parse(line.slice(5)); } catch { continue; }
+        if (d.error) throw new Error(d.error.message || 'Stream error');
+        const t = (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+        if (t) { raw += t; update(false); }
+      }
+    }
+    update(true);
+    reply = reply.trim();
+    if (!reply) throw new Error('Empty reply from the model. Try again or pick another model in Settings.');
+    lastLang = lang;
+    history.push({ role:'model', parts:[{ text: reply }] });
+    busy = false; $('send').disabled = false;
+    streamDone = true;
+    if (speechCount === 0) finishSpeech();   // nothing queued (voice off) or already finished talking
+  } catch (err) {
+    speechReset(); streamDone = true; stopTalking(); orb.className = 'orb';
+    bubble.textContent = 'Error: ' + err.message;
+    bubble.className = 'msg sys';
+    history.pop();
+    busy = false; $('send').disabled = false; setStatus('ready');
+  }
+}
+
+// ---------- events ----------
+// ---------- file attachments ----------
+let pending = [];
+const TEXT_EXT = /\.(txt|md|csv|tsv|json|xml|html?|css|js|ts|jsx|tsx|py|java|c|cpp|h|cs|go|rs|rb|php|sql|sh|yml|yaml|ini|log|srt|tex)$/i;
+
+function renderChips(){
+  const box = $('chips');
+  box.innerHTML = '';
+  pending.forEach((p, i) => {
+    const c = document.createElement('div');
+    c.className = 'chip';
+    const n = document.createElement('span'); n.textContent = '📎 ' + p.name;
+    const x = document.createElement('b'); x.textContent = '✕';
+    x.onclick = () => { pending.splice(i, 1); renderChips(); };
+    c.append(n, x);
+    box.appendChild(c);
+  });
+  box.classList.toggle('has', pending.length > 0);
+}
+const readDataURL = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+const readText = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); });
+const shrinkImage = f => new Promise((res, rej) => {
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, 1568 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    res(c.toDataURL('image/jpeg', 0.9).split(',')[1]);
+  };
+  img.onerror = rej; img.src = url;
+});
+async function addFiles(files){
+  for (const f of files){
+    try {
+      if (f.type.startsWith('image/')) {
+        pending.push({ name:f.name, block:{ inline_data:{ mime_type:'image/jpeg', data: await shrinkImage(f) } } });
+      } else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+        if (f.size > 15e6) { addMsg('"' + f.name + '" is too big (max 15 MB for PDFs).', 'sys'); continue; }
+        const data = (await readDataURL(f)).split(',')[1];
+        pending.push({ name:f.name, block:{ inline_data:{ mime_type:'application/pdf', data } } });
+      } else if (f.type.startsWith('text/') || TEXT_EXT.test(f.name)) {
+        let t = await readText(f);
+        if (t.length > 200000) t = t.slice(0, 200000) + '\n[...file truncated]';
+        pending.push({ name:f.name, block:{ text:'File "' + f.name + '":\n' + t } });
+      } else {
+        addMsg('Arora can\'t read "' + f.name + '" directly. Save Word/Excel files as PDF or CSV/TXT and attach that.', 'sys');
+      }
+    } catch { addMsg('Could not read "' + f.name + '".', 'sys'); }
+  }
+  renderChips();
+}
+$('attach').onclick = () => $('fileIn').click();
+$('fileIn').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+window.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+window.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+window.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); addFiles([...e.dataTransfer.files]); });
+
+$('send').onclick = () => send();
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
+$('mic').onclick = () => listening ? stopListening() : startListening();
+$('photoBtn').onclick = () => $('photoFile').click();
+$('photoReset').onclick = () => { delete cfg.photo; saveCfg(); applyPhoto(); };
+$('photoFile').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(img.width, img.height), c = document.createElement('canvas');
+      c.width = c.height = 320;
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 320, 320);
+      cfg.photo = c.toDataURL('image/jpeg', 0.85);
+      saveCfg(); applyPhoto();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+};
+$('stopBtn').onclick = () => { stopTalking(); speechReset(); streamDone = true; cancelListen = true; stopListening(); cfg.handsfree = false; $('handsfree').checked = false; orb.className='orb'; setStatus('ready'); };
+$('settingsBtn').onclick = () => $('settings').classList.add('open');
+$('clearBtn').onclick = () => { history = []; chat.innerHTML = ''; addMsg('Chat cleared.', 'sys'); };
+$('saveBtn').onclick = () => {
+  cfg.apiKey = $('apiKey').value.trim();
+  cfg.model = $('model').value.trim() || 'gemini-3.5-flash-lite';
+  cfg.sttLang = $('sttLang').value;
+  cfg.voice = $('voiceSel').value;
+  cfg.autoSpeak = $('autoSpeak').checked;
+  cfg.handsfree = $('handsfree').checked;
+  saveCfg();
+  $('settings').classList.remove('open');
+};
+
+// ---------- init ----------
+$('sttLang').innerHTML = LANGS.map(([c,n]) => `<option value="${c}">${n}</option>`).join('');
+$('apiKey').value = cfg.apiKey;
+$('model').value = cfg.model;
+$('sttLang').value = cfg.sttLang;
+$('autoSpeak').checked = cfg.autoSpeak;
+$('handsfree').checked = cfg.handsfree;
+applyPhoto();
+addMsg("Hi, I'm Arora. Talk to me in any language, by typing or with the 🎤 button.", 'sys');
+if (!cfg.apiKey) $('settings').classList.add('open');
 </script>
-
 </body>
 </html>
